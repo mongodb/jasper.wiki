@@ -1,5 +1,5 @@
 <!-- TODO: add outline -->
-# Evergreen metabuild System
+# Evergreen Metabuild System
 [Evergreen](https://github.com/evergreen-ci/evergreen) is a continuous integration system used at MongoDB. While it
 doesn't actually relate to process management, the metabuild system builds on top of Jasper's process management
 functionality to provide a companion utility to integrate projects into Evergreen.
