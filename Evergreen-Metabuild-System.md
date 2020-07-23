@@ -90,12 +90,13 @@ This defines the top-level configuration sections and settings.
 
 | Key                   | Required | Type            | Description                                                                                                                                                                                                                  |
 |-----------------------|----------|-----------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| working_dir           | N        | String          | The directory relative to the [task working directory](https://github.com/evergreen-ci/evergreen/wiki/Glossary) where the project should be cloned. Defaults to `${GOPATH}/src/${root_package}`.                                                                                        |
 | root_package          | Y        | String          | The name of the project's top-level package (e.g. for Jasper, it's `github.com/mongodb/jasper`).                                                                                                                             |
 | variants              | Y        | List            | Define variants that should run tests and which packages should be tested.                                                                                                                                                   |
 | env                   | Y        | Map             | Define environment variables that will apply globally. `GOROOT` and `GOPATH` are required. `GOPATH` should be a path relative to [the working directory used in the CLI](#generating-evergreen-configurations-with-the-cli). |
 | packages              | N        | List            | Explicitly define Go packages. Can be automatically populated using [package discovery](#automatic-package-discovery).                                                                                                       |
 | discover_source_files | N        | Bool            | Discover packages even if they contain only Go source files when discovering packages.                                                                                                                                       |
-| default_tags          | N        | List of Strings | Define tags that apply to all packages by default (unless explicitly excluded by a package with `exclude_tags`).                                                                                                               |
+| default_tags          | N        | List of Strings | Define tags that apply to all packages by default (unless explicitly excluded by a package with `exclude_tags`).                                                                                                             |
 | variables             | N        | None            | See [variables section](#variables-section).
 
 ##### Example
@@ -190,12 +191,12 @@ packages:
 #### General File
 The general file defines top-level miscellaneous configuration.
 
-| Key                   | Required | Type            | Description                                                                                                                                                                                                     |
-|-----------------------|----------|-----------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| root_package          | Y        | String          | The name of the project's top-level package (e.g. for Jasper, it's `github.com/mongodb/jasper`).                                                                                                                |
-| env                   | Y        | Map             | Define environment variables that will apply to all task. `GOROOT` and `GOPATH` are required. `GOPATH` should be a path relative to [the working directory](#generating-evergreen-configurations-with-the-cli). |
-| discover_source_files | N        | Bool            | Discover packages containing only source files when discovering packages. By default, this is false.                                                                                                            |
-| default_tags          | N        | List of Strings | Define tags that apply to all packages by default (unless explicitly excluded by a package with `exclude_tags`).                                                                                                  |
+| Key                   | Required | Type            | Description                                                                                                                                                                                                                |
+|-----------------------|----------|-----------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| root_package          | Y        | String          | The name of the project's top-level package (e.g. for Jasper, it's `github.com/mongodb/jasper`).                                                                                                                           |
+| env                   | Y        | Map             | Define environment variables that will apply to all task. `GOROOT` and `GOPATH` are required. `GOPATH` should be a path relative to the [task working directory](https://github.com/evergreen-ci/evergreen/wiki/Glossary). |
+| discover_source_files | N        | Bool            | Discover packages containing only source files when discovering packages. By default, this is false.                                                                                                                       |
+| default_tags          | N        | List of Strings | Define tags that apply to all packages by default (unless explicitly excluded by a package with `exclude_tags`).                                                                                                           |
 
 #### Variant File
 See [variant definition](#variant-definition). Also supports a [variables section](#variables-section).
@@ -211,7 +212,7 @@ generator file or a control file and it will write the resulting Evergreen confi
 
 | Flag           | Required | Type   | Description                                                                    |
 |----------------|----------|--------|--------------------------------------------------------------------------------|
-| working_dir    | Y        | String | The directory containing the `GOPATH` directory.                               |
+| discovery_dir  | Y        | String | The directory where package discovery should occur.                            |
 | output_file    | N        | String | The file where the configuration should be written.                            |
 | generator_file | N        | String | The path to the generator file. Either this or control_file must be specified. |
 | control_file   | N        | String | The path to the control file. Either this or generator_file must be specified. |
@@ -219,11 +220,11 @@ generator file or a control file and it will write the resulting Evergreen confi
 #### Quick Usage
 Create an Evergreen configuration from a [generator file](#generator-file):
 ```sh
-jasper generate golang --working_dir <path_to_directory_containing_gopath> --generator_file <path_to_generator_file>
+jasper generate golang --discovery_dir <path_to_discovery_directory> --generator_file <path_to_generator_file>
 ```
 Alternatively, if you use a [control file](#control-file), use the following command:
 ```sh
-jasper generate golang --working_dir <path_to_directory_containing_gopath> --control_file <path_to_control_file>
+jasper generate golang --discovery_dir <path_to_discovery_directory> --control_file <path_to_control_file>
 ```
 
 ---
@@ -237,14 +238,15 @@ Projects that use Make can use Jasper to generate Evergreen configurations for a
 #### Top-Level Configuration
 This defines the top-level configuration sections and settings.
 
-| Key          | Required | Type            | Description                                                                                              |
-|--------------|----------|-----------------|----------------------------------------------------------------------------------------------------------|
-| tasks        | Y        | List            | Define tasks to run.                                                                                     |
-| variants     | Y        | List            | Define variants that should run tasks.                                                                   |
-| sequences    | N        | List            | Define sequences of targets to run.                                                                      |
-| env          | N        | Map             | Define environment variables that will apply to all task. `GOROOT` and `GOPATH` are required.            |
-| default_tags | N        | List of Strings | Define tags that apply to all tasks by default (unless explicitly excluded by a task with `exclude_tags`). |
-| variables    | N        | None            | See [variables section](#variables-section).                                                             |
+| Key          | Required | Type            | Description                                                                                                                     |
+|--------------|----------|-----------------|---------------------------------------------------------------------------------------------------------------------------------|
+| working_dir  | N        | String          | The directory relative to the [task working directory](https://github.com/evergreen-ci/evergreen/wiki/Glossary) where the project should be cloned. Defaults to the task working directory. |
+| tasks        | Y        | List            | Define tasks to run.                                                                                                            |
+| variants     | Y        | List            | Define variants that should run tasks.                                                                                          |
+| sequences    | N        | List            | Define sequences of targets to run.                                                                                             |
+| env          | N        | Map             | Define environment variables that will apply to all task. `GOROOT` and `GOPATH` are required.                                   |
+| default_tags | N        | List of Strings | Define tags that apply to all tasks by default (unless explicitly excluded by a task with `exclude_tags`).                      |
+| variables    | N        | None            | See [variables section](#variables-section).                                                                                    |
 
 ##### Example
 ```yaml
@@ -410,19 +412,19 @@ See [task definition](#task-definition). Also supports a [variables section](#va
 The Jasper CLI is used to generate Evergreen configurations once you have the build files. You must give it either a
 generator file or a control file and it will write the resulting Evergreen configuration to stdout.
 
-| Flag           | Required | Type   | Description                                                                                   |
-|----------------|----------|--------|-----------------------------------------------------------------------------------------------|
-| working_dir    | Y        | String | The directory where the project should be located (i.e. where it will be cloned when tested). |
-| output_file    | N        | String | The file where the configuration should be written.                                           |
-| generator_file | N        | String | The path to the generator file. Either this or control_file must be specified.                |
-| control_file   | N        | String | The path to the control file. Either this or generator_file must be specified.                |
+| Flag           | Required | Type   | Description                                                                         |
+|----------------|----------|--------|-------------------------------------------------------------------------------------|
+| discovery_dir  | Y        | String | The directory where [package discovery](#automatic-package-discovery) should occur. |
+| output_file    | N        | String | The file where the configuration should be written.                                 |
+| generator_file | N        | String | The path to the generator file. Either this or control_file must be specified.      |
+| control_file   | N        | String | The path to the control file. Either this or generator_file must be specified.      |
 
 #### Quick Usage
 Create an Evergreen configuration from a [generator file](#generator-file):
 ```sh
-jasper generate make --working_dir <path_to_directory_to_clone_project> --generator_file <path_to_generator_file>
+jasper generate make --generator_file <path_to_generator_file>
 ```
 Alternatively, if you use a [control file](#control-file), use the following command:
 ```sh
-jasper generate make --working_dir <path_to_directory_to_clone_project> --control_file <path_to_control_file>
+jasper generate make --control_file <path_to_control_file>
 ```
